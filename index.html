@@ -156,10 +156,6 @@
         <div class="err" id="err-shot"></div>
       </div>
 
-      <div class="field">
-        <label for="utr">UPI transaction ID / UTR <span class="opt">(optional)</span></label>
-        <input type="text" id="utr" inputmode="numeric" maxlength="40" placeholder="e.g. 434512345678">
-      </div>
     </section>
 
     <!-- Step 3: details -->
@@ -485,7 +481,7 @@ $('#bookingForm').onsubmit = async (e) => {
   submitting = true; updateSubmit(); btn.textContent = 'Booking your session…';
   const payload = {
     action: 'book', start: state.slot.iso, name: v.name, phone: v.cc + v.phone, email: v.email,
-    utr: $('#utr').value.trim(), website: $('#website').value,
+    website: $('#website').value,
     screenshot: { data: state.shot.data, mimeType: state.shot.mimeType },
   };
 
