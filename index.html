@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a 1:1 session</title>
+<meta name="description" content="Book a 45-minute 1:1 session over Google Meet.">
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e1d9;
+    --accent: #1f6f5c; --accent-ink: #ffffff; --accent-soft: #e6f1ed; --error: #b3261e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+  .hero { margin-bottom: 24px; }
+  .eyebrow { margin: 0 0 4px; color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+  h1 { margin: 0 0 12px; font-size: clamp(26px, 5vw, 34px); line-height: 1.2; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .meta li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .banner { background: #fff6dd; border: 1px solid #f0dca0; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 19px; }
+  .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; flex: none; }
+  .card.complete .num { background: var(--accent); color: var(--accent-ink); }
+  .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .day { flex: none; scroll-snap-align: start; width: 68px; padding: 8px 0; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--card); text-align: center; cursor: pointer; font: inherit; color: inherit; }
+  .day span { display: block; font-size: 12px; color: var(--muted); }
+  .day b { display: block; font-size: 20px; line-height: 1.2; }
+  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .day[aria-pressed="true"] span { color: inherit; opacity: .85; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
+  .slot { padding: 10px 8px; border: 1px solid var(--accent); border-radius: 10px; background: var(--card); color: var(--accent);
+    font: inherit; font-weight: 600; cursor: pointer; }
+  .slot:hover { background: var(--accent-soft); }
+  .slot[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .muted { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+
+  .upi { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
+  .upi img { width: 150px; height: 150px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .upi-details { flex: 1; min-width: 220px; }
+  .label { font-size: 13px; color: var(--muted); }
+  .upi-id { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+  .upi-id code { font: 600 17px/1.3 ui-monospace, Menlo, monospace; word-break: break-all; }
+  .amount { font-size: 15px; margin-bottom: 12px; }
+  .amount strong { font-size: 22px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font: inherit; font-weight: 600;
+    cursor: pointer; text-decoration: none; border: 1px solid var(--accent); padding: 9px 14px; }
+  .btn.secondary { background: var(--card); color: var(--accent); }
+  .btn.small { padding: 4px 10px; font-size: 13px; }
+  .btn.primary { width: 100%; padding: 15px; font-size: 17px; background: var(--accent); color: var(--accent-ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .submit-hint { text-align: center; color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  .submit-hint:empty { display: none; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .field .opt { font-weight: 400; color: var(--muted); }
+  .phone-row { display: flex; gap: 8px; }
+  .phone-row select { flex: none; width: 130px; padding: 11px 8px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: inherit; }
+  .field.invalid .phone-row select { border-color: var(--error); }
+  input[type=text], input[type=email], input[type=tel] { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
+    font: inherit; background: #fff; color: inherit; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 1px; }
+  .field.invalid input, .field.invalid .drop { border-color: var(--error); }
+  .err { color: var(--error); font-size: 13px; margin-top: 4px; min-height: 0; }
+  .err:empty { display: none; }
+
+  .drop { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px dashed var(--line); border-radius: 12px; cursor: pointer; }
+  .drop:hover { border-color: var(--accent); }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .drop img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+  .drop .t { font-weight: 600; }
+  .drop .s { font-size: 13px; color: var(--muted); }
+
+  .summary { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; }
+  .summary:empty { display: none; }
+  .form-error { color: var(--error); text-align: center; margin: 12px 0 0; }
+  .form-error:empty { display: none; }
+  .hp { position: absolute; left: -9999px; }
+
+  .done { text-align: center; padding: 32px 20px; }
+  .done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center;
+    margin: 0 auto 12px; font-size: 30px; }
+  .done h2 { justify-content: center; font-size: 24px; margin-bottom: 8px; }
+  .done p { margin: 6px 0; }
+  .done .btn { margin-top: 16px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <p class="eyebrow" id="sessionTitle">1:1 Session</p>
+    <h1>Book a session with <span id="ownerName">me</span></h1>
+    <ul class="meta">
+      <li><span id="minutesChip">45</span> minutes</li>
+      <li>₹<span id="priceChip">500</span></li>
+      <li>Google Meet</li>
+    </ul>
+  </header>
+
+  <div id="demoBanner" class="banner" hidden>
+    <b>Demo mode:</b> slots are sample data and nothing is saved. Paste your Apps Script URL into <code>API_URL</code> to go live.
+  </div>
+
+  <form id="bookingForm" novalidate>
+    <!-- Step 1: time -->
+    <section class="card" id="step1">
+      <h2><span class="num">1</span> Pick a time</h2>
+      <p class="hint">All times are in India Standard Time (IST).</p>
+      <div id="days" class="days" aria-label="Available days"></div>
+      <div id="slots" class="slots" aria-label="Available times"></div>
+      <p id="slotsMsg" class="muted">Loading available times…</p>
+      <div class="err" id="err-slot"></div>
+    </section>
+
+    <!-- Step 2: payment -->
+    <section class="card" id="step2">
+      <h2><span class="num">2</span> <span>Pay ₹<span class="price">500</span> via UPI</span></h2>
+      <p class="hint">Pay using any UPI app (GPay, PhonePe, Paytm…), then upload the payment screenshot.</p>
+      <div class="upi">
+        <img id="qr" src="upi-qr.png" alt="UPI QR code for payment" hidden onload="this.hidden=false" onerror="this.remove()">
+        <div class="upi-details">
+          <div class="label">UPI ID</div>
+          <div class="upi-id"><code id="upiId">—</code><button type="button" class="btn secondary small" id="copyBtn">Copy</button></div>
+          <div class="amount">Amount <strong>₹<span class="price">500</span></strong></div>
+          <a id="upiLink" class="btn secondary" href="#">Open UPI app</a>
+        </div>
+      </div>
+
+      <div class="field" id="f-shot">
+        <label for="shot">Payment screenshot</label>
+        <label class="drop" for="shot">
+          <input type="file" id="shot" accept="image/*">
+          <img id="shotPreview" alt="" hidden>
+          <div>
+            <div class="t" id="shotTitle">Attach screenshot</div>
+            <div class="s" id="shotSub">PNG or JPG from your UPI app</div>
+          </div>
+        </label>
+        <div class="err" id="err-shot"></div>
+      </div>
+
+      <div class="field">
+        <label for="utr">UPI transaction ID / UTR <span class="opt">(optional)</span></label>
+        <input type="text" id="utr" inputmode="numeric" maxlength="40" placeholder="e.g. 434512345678">
+      </div>
+    </section>
+
+    <!-- Step 3: details -->
+    <section class="card" id="step3">
+      <h2><span class="num">3</span> Your details</h2>
+      <p class="hint">The Google Meet link will be sent to this email.</p>
+      <div class="field" id="f-name">
+        <label for="name">Full name</label>
+        <input type="text" id="name" autocomplete="name" maxlength="80">
+        <div class="err" id="err-name"></div>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="phone">Mobile number</label>
+        <div class="phone-row">
+          <select id="cc" aria-label="Country code" autocomplete="tel-country-code">
+            <option value="+91" selected>🇮🇳 India (+91)</option>
+            <option value="+1">🇺🇸 USA / Canada (+1)</option>
+            <option value="+44">🇬🇧 UK (+44)</option>
+            <option value="+971">🇦🇪 UAE (+971)</option>
+            <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
+            <option value="+974">🇶🇦 Qatar (+974)</option>
+            <option value="+965">🇰🇼 Kuwait (+965)</option>
+            <option value="+968">🇴🇲 Oman (+968)</option>
+            <option value="+973">🇧🇭 Bahrain (+973)</option>
+            <option value="+65">🇸🇬 Singapore (+65)</option>
+            <option value="+60">🇲🇾 Malaysia (+60)</option>
+            <option value="+61">🇦🇺 Australia (+61)</option>
+            <option value="+64">🇳🇿 New Zealand (+64)</option>
+            <option value="+49">🇩🇪 Germany (+49)</option>
+            <option value="+33">🇫🇷 France (+33)</option>
+            <option value="+31">🇳🇱 Netherlands (+31)</option>
+            <option value="+353">🇮🇪 Ireland (+353)</option>
+            <option value="+977">🇳🇵 Nepal (+977)</option>
+            <option value="+880">🇧🇩 Bangladesh (+880)</option>
+            <option value="+94">🇱🇰 Sri Lanka (+94)</option>
+          </select>
+          <input type="tel" id="phone" autocomplete="tel-national" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number">
+        </div>
+        <div class="err" id="err-phone"></div>
+      </div>
+      <div class="field" id="f-email">
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" maxlength="254" placeholder="yourname@gmail.com">
+        <div class="err" id="err-email"></div>
+      </div>
+      <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+
+    <div id="summary" class="summary" aria-live="polite"></div>
+    <button type="submit" id="submitBtn" class="btn primary" disabled aria-describedby="submitHint">Confirm booking</button>
+    <p id="submitHint" class="submit-hint" aria-live="polite"></p>
+    <p id="formError" class="form-error" role="alert"></p>
+  </form>
+
+  <section id="done" class="card done" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h2>You're booked!</h2>
+    <p id="doneWhen"></p>
+    <p>The Google Meet link has been sent to <b id="doneEmail"></b>.</p>
+    <p class="muted">Can't find it? Check your spam or promotions folder.</p>
+    <a id="doneMeet" class="btn secondary" target="_blank" rel="noopener" hidden>Open Google Meet link</a>
+  </section>
+
+  <footer>Questions? Reply to your confirmation email.</footer>
+</main>
+
+<script>
+/* ============================================================
+   PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (see README).
+   Leave empty to run the page in demo mode.
+   ============================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxn6Wc3VJ3kk2IBg09ZRaBmPvYdVWAkiKx_zv2HWzYg4KrWbrgt4nJsf8MebnjdvPyB-A/exec';
+
+const DEMO = !API_URL;
+const $ = (s) => document.querySelector(s);
+const state = { config: null, byDay: new Map(), day: null, slot: null, shot: null };
+let TZ = 'Asia/Kolkata';
+let fmt;
+
+function makeFormatters() {
+  const f = (o) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, ...o });
+  fmt = {
+    key: new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }),
+    wd: f({ weekday: 'short' }), dn: f({ day: 'numeric' }), mon: f({ month: 'short' }),
+    time: f({ hour: 'numeric', minute: '2-digit', hour12: true }),
+    long: f({ weekday: 'long', day: 'numeric', month: 'long' }),
+  };
+}
+
+// ---------- Load config + slots ----------
+async function loadSlots(keepSelection) {
+  $('#slotsMsg').textContent = 'Loading available times…';
+  $('#slotsMsg').hidden = false;
+  try {
+    const data = DEMO ? demoData() : await fetch(API_URL + '?action=slots').then((r) => r.json());
+    if (!data.ok) throw new Error(data.message || 'Failed');
+    applyConfig(data.config);
+
+    state.byDay = new Map();
+    for (const s of data.slots) {
+      const slot = { iso: s.start, start: new Date(s.start), end: new Date(s.end) };
+      const k = fmt.key.format(slot.start);
+      if (!state.byDay.has(k)) state.byDay.set(k, []);
+      state.byDay.get(k).push(slot);
+    }
+    if (!keepSelection || !state.byDay.has(state.day)) state.day = state.byDay.keys().next().value || null;
+    if (state.slot && !(state.byDay.get(fmt.key.format(state.slot.start)) || []).some((s) => s.iso === state.slot.iso)) state.slot = null;
+    renderDays();
+  } catch (e) {
+    $('#days').innerHTML = ''; $('#slots').innerHTML = '';
+    $('#slotsMsg').innerHTML = 'Couldn’t load available times. <button type="button" class="btn secondary small" id="retry">Try again</button>';
+    $('#retry').onclick = () => loadSlots(true);
+  }
+}
+
+function applyConfig(c) {
+  state.config = c;
+  TZ = c.timezone || TZ;
+  makeFormatters();
+  $('#ownerName').textContent = c.ownerName;
+  $('#sessionTitle').textContent = c.sessionTitle;
+  $('#minutesChip').textContent = c.minutes;
+  $('#priceChip').textContent = c.price;
+  document.querySelectorAll('.price').forEach((el) => (el.textContent = c.price));
+  $('#upiId').textContent = c.upiId;
+  const q = new URLSearchParams({ pa: c.upiId, pn: c.upiPayeeName, am: Number(c.price).toFixed(2), cu: 'INR', tn: c.sessionTitle });
+  $('#upiLink').href = 'upi://pay?' + q.toString().replace(/\+/g, '%20').replace(/%40/g, '@');
+  document.title = 'Book a session with ' + c.ownerName;
+}
+
+function renderDays() {
+  const days = $('#days');
+  days.innerHTML = '';
+  if (!state.byDay.size) {
+    $('#slots').innerHTML = '';
+    $('#slotsMsg').textContent = 'No open slots right now. Please check back soon.';
+    return;
+  }
+  for (const [k, slots] of state.byDay) {
+    const d = slots[0].start;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'day';
+    b.setAttribute('aria-pressed', String(k === state.day));
+    b.setAttribute('aria-label', fmt.long.format(d));
+    b.innerHTML = `<span>${fmt.wd.format(d)}</span><b>${fmt.dn.format(d)}</b><span>${fmt.mon.format(d)}</span>`;
+    b.onclick = () => { state.day = k; renderDays(); };
+    days.appendChild(b);
+  }
+  renderSlots();
+}
+
+function renderSlots() {
+  const wrap = $('#slots');
+  wrap.innerHTML = '';
+  for (const s of state.byDay.get(state.day) || []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'slot';
+    b.textContent = fmt.time.format(s.start);
+    b.setAttribute('aria-pressed', String(state.slot && state.slot.iso === s.iso));
+    b.onclick = () => { state.slot = s; setErr('slot', ''); renderSlots(); };
+    wrap.appendChild(b);
+  }
+  $('#slotsMsg').textContent = state.slot
+    ? `Selected: ${fmt.long.format(state.slot.start)}, ${fmt.time.format(state.slot.start)} – ${fmt.time.format(state.slot.end)} IST`
+    : 'Choose a start time.';
+  $('#step1').classList.toggle('complete', !!state.slot);
+  updateSummary();
+  updateSubmit();
+}
+
+// ---------- Payment ----------
+$('#copyBtn').onclick = async () => {
+  const id = $('#upiId').textContent;
+  try { await navigator.clipboard.writeText(id); }
+  catch { const r = document.createRange(); r.selectNodeContents($('#upiId')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+  $('#copyBtn').textContent = 'Copied';
+  setTimeout(() => ($('#copyBtn').textContent = 'Copy'), 1500);
+};
+
+$('#shot').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { setErr('shot', 'Please choose an image file.'); return; }
+  try {
+    state.shot = await compressImage(file);
+    $('#shotPreview').src = state.shot.dataUrl; $('#shotPreview').hidden = false;
+    $('#shotTitle').textContent = 'Screenshot attached';
+    $('#shotSub').textContent = file.name + ' · tap to change';
+    setErr('shot', '');
+    $('#step2').classList.add('complete');
+  } catch {
+    state.shot = null;
+    setErr('shot', 'Couldn’t read that image. Please try a PNG or JPG screenshot.');
+    $('#step2').classList.remove('complete');
+  }
+  updateSummary();
+  updateSubmit();
+};
+
+async function compressImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', 0.82);
+    return { dataUrl, data: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ---------- Email check (same rules on the website and the server) ----------
+const EMAIL_BLOCKED_DOMAINS = [
+  'example.com', 'example.org', 'example.net', 'test.com', 'domain.com', 'email.test',
+  'mailinator.com', 'guerrillamail.com', 'sharklasers.com', '10minutemail.com', 'tempmail.com', 'temp-mail.org',
+  'yopmail.com', 'trashmail.com', 'getnada.com', 'dispostable.com', 'throwawaymail.com', 'fakeinbox.com',
+  'maildrop.cc', 'mailnesia.com', 'mintemail.com', 'emailondeck.com', 'tempail.com', 'mohmal.com',
+];
+const EMAIL_RESERVED_TLDS = ['test', 'example', 'invalid', 'localhost', 'local', 'lan', 'internal'];
+const EMAIL_TYPOS = {
+  'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com',
+  'gmail.cm': 'gmail.com', 'gmail.in': 'gmail.com', 'gmail.om': 'gmail.com', 'gmailcom': 'gmail.com',
+  'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahooo.com': 'yahoo.com',
+  'hotmal.com': 'hotmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com',
+  'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'rediffmail.con': 'rediffmail.com', 'icloud.con': 'icloud.com',
+};
+
+/** Returns '' if the email looks valid, otherwise a message to show the person. */
+function emailProblem(raw) {
+  const email = String(raw || '').trim().toLowerCase();
+  if (!email) return 'Please enter your email address.';
+  if (/\s/.test(email)) return 'Email can’t contain spaces.';
+  if (email.length > 254) return 'That email address is too long.';
+  const at = email.lastIndexOf('@');
+  if (at === -1) return 'Email must contain @, like yourname@gmail.com.';
+  if (at === 0) return 'Add your name before the @, like yourname@gmail.com.';
+  if (email.indexOf('@') !== at) return 'Email can contain only one @.';
+  const local = email.slice(0, at), domain = email.slice(at + 1);
+  if (local.length > 64 || !/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/.test(local)) {
+    return 'The part before @ isn’t valid. Check for extra dots or symbols.';
+  }
+  if (EMAIL_TYPOS[domain]) return 'Did you mean ' + local + '@' + EMAIL_TYPOS[domain] + '?';
+  if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(domain)) {
+    return 'The part after @ isn’t valid, e.g. gmail.com.';
+  }
+  const tld = domain.split('.').pop();
+  if (EMAIL_RESERVED_TLDS.indexOf(tld) !== -1 || EMAIL_BLOCKED_DOMAINS.indexOf(domain) !== -1) {
+    return 'Please use your real email address. The Google Meet link will be sent there.';
+  }
+  return '';
+}
+
+// ---------- Details + submit ----------
+function setErr(id, msg) {
+  $('#err-' + id).textContent = msg;
+  const f = $('#f-' + id);
+  if (f) f.classList.toggle('invalid', !!msg);
+}
+
+let submitting = false;
+function updateSubmit() {
+  const missing = [];
+  if (!state.slot) missing.push('pick a time slot');
+  if (!state.shot) missing.push('attach your payment screenshot');
+  $('#submitBtn').disabled = submitting || missing.length > 0;
+  $('#submitHint').textContent = missing.length ? 'To confirm, please ' + missing.join(' and ') + '.' : '';
+}
+
+function updateSummary() {
+  const c = state.config;
+  $('#summary').innerHTML = state.slot && c
+    ? `<b>${fmt.long.format(state.slot.start)}</b> · ${fmt.time.format(state.slot.start)} – ${fmt.time.format(state.slot.end)} IST · ₹${c.price}`
+    : '';
+}
+
+function validate() {
+  const v = {
+    name: $('#name').value.trim(),
+    cc: $('#cc').value,
+    phone: $('#phone').value.replace(/\D/g, '').replace(/^0+/, ''),
+    email: $('#email').value.trim().toLowerCase(),
+  };
+  const errs = {
+    slot: state.slot ? '' : 'Please pick a time slot.',
+    shot: state.shot ? '' : 'Please attach your payment screenshot.',
+    name: v.name.length >= 2 ? '' : 'Please enter your full name.',
+    phone: (v.cc === '+91' ? /^[6-9]\d{9}$/.test(v.phone) : v.phone.length >= 6 && (v.cc + v.phone).length <= 16)
+      ? '' : (v.cc === '+91' ? 'Please enter a valid 10-digit Indian mobile number.' : 'Please enter a valid mobile number.'),
+    email: emailProblem(v.email),
+  };
+  let first = null;
+  for (const [k, m] of Object.entries(errs)) { setErr(k, m); if (m && !first) first = k; }
+  if (first) {
+    const target = { slot: '#step1', shot: '#step2', name: '#name', phone: '#phone', email: '#email' }[first];
+    $(target).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!target.startsWith('#step')) $(target).focus({ preventScroll: true });
+    return null;
+  }
+  return v;
+}
+
+$('#bookingForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#formError').textContent = '';
+  const v = validate();
+  if (!v) return;
+
+  const btn = $('#submitBtn');
+  submitting = true; updateSubmit(); btn.textContent = 'Booking your session…';
+  const payload = {
+    action: 'book', start: state.slot.iso, name: v.name, phone: v.cc + v.phone, email: v.email,
+    utr: $('#utr').value.trim(), website: $('#website').value,
+    screenshot: { data: state.shot.data, mimeType: state.shot.mimeType },
+  };
+
+  try {
+    // text/plain avoids a CORS preflight, which Apps Script doesn't support.
+    const res = DEMO ? await demoBook(payload)
+      : await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) }).then((r) => r.json());
+    if (!res.ok) {
+      $('#formError').textContent = res.message || 'Booking failed. Please try again.';
+      if (res.error === 'SLOT_TAKEN') { state.slot = null; await loadSlots(true); $('#step1').scrollIntoView({ behavior: 'smooth' }); }
+      return;
+    }
+    showDone(res.booking);
+  } catch {
+    $('#formError').textContent = 'Network error — please check your connection and try again.';
+  } finally {
+    submitting = false; btn.textContent = 'Confirm booking'; updateSubmit();
+  }
+};
+
+function showDone(b) {
+  const s = new Date(b.start), en = new Date(b.end);
+  $('#doneWhen').innerHTML = `<b>${fmt.long.format(s)}</b><br>${fmt.time.format(s)} – ${fmt.time.format(en)} IST`;
+  $('#doneEmail').textContent = b.email;
+  if (b.meetLink) { $('#doneMeet').href = b.meetLink; $('#doneMeet').hidden = false; }
+  $('#bookingForm').hidden = true;
+  $('#done').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---------- Demo mode (no backend) ----------
+function demoData() {
+  const slots = [];
+  const hourMs = 3600e3;
+  const now = Date.now();
+  // IST midnight today, in UTC ms
+  const istMidnight = Math.floor((now + 5.5 * hourMs) / 86400e3) * 86400e3 - 5.5 * hourMs;
+  for (let d = 1; d <= 14; d++) {
+    const base = istMidnight + d * 86400e3;
+    const dow = new Date(base + 5.5 * hourMs).getUTCDay();
+    const hours = dow === 0 || dow === 6 ? [9, 10, 11, 12, 13, 14, 15] : [8, 9, 17, 18];
+    for (const h of hours) {
+      if ((d * 7 + h) % 5 === 0) continue; // pretend some are already booked
+      const s = base + h * hourMs;
+      slots.push({ start: new Date(s).toISOString(), end: new Date(s + 45 * 60e3).toISOString() });
+    }
+  }
+  return { ok: true, slots, config: { ownerName: 'Dilip Kumar', sessionTitle: '1:1 Session', upiId: 'smartworkdilip@oksbi',
+    upiPayeeName: 'Dilip Kumar', price: 500, minutes: 45, timezone: 'Asia/Kolkata' } };
+}
+function demoBook(p) {
+  return new Promise((r) => setTimeout(() => r({ ok: true, booking: {
+    start: p.start, end: new Date(new Date(p.start).getTime() + 45 * 60e3).toISOString(),
+    email: p.email, meetLink: 'https://meet.google.com/' } }), 900));
+}
+
+['name', 'phone', 'email'].forEach((id) => $('#' + id).addEventListener('input', () => setErr(id, '')));
+// Check the email as soon as the person leaves the field.
+$('#email').addEventListener('blur', () => { if ($('#email').value.trim()) setErr('email', emailProblem($('#email').value)); });
+$('#cc').addEventListener('change', () => {
+  setErr('phone', '');
+  $('#phone').placeholder = $('#cc').value === '+91' ? '10-digit mobile number' : 'Mobile number';
+});
+if (DEMO) $('#demoBanner').hidden = false;
+makeFormatters();
+loadSlots();
+</script>
+</body>
+</html>
