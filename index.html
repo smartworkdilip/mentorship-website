@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book a 1:1 session</title>
+<title>Book a session with Dilip Kumar</title>
 <meta name="description" content="Book a 45-minute 1:1 session over Google Meet.">
 <style>
   :root {
@@ -42,6 +42,12 @@
   .slot:hover { background: var(--accent-soft); }
   .slot[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
   .muted { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+  .skel { pointer-events: none; border-color: transparent !important; color: transparent !important;
+    background: linear-gradient(90deg, #eeebe4 25%, #f7f5f0 50%, #eeebe4 75%) 0 0 / 200% 100% !important;
+    animation: shimmer 1.2s linear infinite; }
+  .day.skel { height: 74px; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
   .upi { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
   .upi img { width: 150px; height: 150px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
@@ -100,7 +106,7 @@
 <main class="wrap">
   <header class="hero">
     <p class="eyebrow" id="sessionTitle">1:1 Session</p>
-    <h1>Book a session with <span id="ownerName">me</span></h1>
+    <h1>Book a session with <span id="ownerName">Dilip Kumar</span></h1>
     <ul class="meta">
       <li><span id="minutesChip">45</span> minutes</li>
       <li>₹<span id="priceChip">500</span></li>
@@ -131,9 +137,9 @@
         <img id="qr" src="upi-qr.png" alt="UPI QR code for payment" hidden onload="this.hidden=false" onerror="this.remove()">
         <div class="upi-details">
           <div class="label">UPI ID</div>
-          <div class="upi-id"><code id="upiId">—</code><button type="button" class="btn secondary small" id="copyBtn">Copy</button></div>
+          <div class="upi-id"><code id="upiId">smartworkdilip@oksbi</code><button type="button" class="btn secondary small" id="copyBtn">Copy</button></div>
           <div class="amount">Amount <strong>₹<span class="price">500</span></strong></div>
-          <a id="upiLink" class="btn secondary" href="#">Open UPI app</a>
+          <a id="upiLink" class="btn secondary" href="upi://pay?pa=smartworkdilip@oksbi&amp;pn=Dilip%20Kumar&amp;am=500.00&amp;cu=INR&amp;tn=1%3A1%20Session">Open UPI app</a>
         </div>
       </div>
 
@@ -227,6 +233,12 @@
    ============================================================ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxn6Wc3VJ3kk2IBg09ZRaBmPvYdVWAkiKx_zv2HWzYg4KrWbrgt4nJsf8MebnjdvPyB-A/exec';
 
+// Shown instantly when the page opens. Keep in sync with CONFIG in backend/Code.gs.
+const SITE = {
+  ownerName: 'Dilip Kumar', sessionTitle: '1:1 Session', upiId: 'smartworkdilip@oksbi',
+  upiPayeeName: 'Dilip Kumar', price: 500, minutes: 45, timezone: 'Asia/Kolkata',
+};
+
 const DEMO = !API_URL;
 const $ = (s) => document.querySelector(s);
 const state = { config: null, byDay: new Map(), day: null, slot: null, shot: null };
@@ -247,6 +259,10 @@ function makeFormatters() {
 async function loadSlots(keepSelection) {
   $('#slotsMsg').textContent = 'Loading available times…';
   $('#slotsMsg').hidden = false;
+  if (!state.byDay.size) {
+    $('#days').innerHTML = '<div class="day skel"></div>'.repeat(5);
+    $('#slots').innerHTML = '<div class="slot skel">&nbsp;</div>'.repeat(4);
+  }
   try {
     const data = DEMO ? demoData() : await fetch(API_URL + '?action=slots').then((r) => r.json());
     if (!data.ok) throw new Error(data.message || 'Failed');
@@ -517,8 +533,7 @@ function demoData() {
       slots.push({ start: new Date(s).toISOString(), end: new Date(s + 45 * 60e3).toISOString() });
     }
   }
-  return { ok: true, slots, config: { ownerName: 'Dilip Kumar', sessionTitle: '1:1 Session', upiId: 'smartworkdilip@oksbi',
-    upiPayeeName: 'Dilip Kumar', price: 500, minutes: 45, timezone: 'Asia/Kolkata' } };
+  return { ok: true, slots, config: SITE };
 }
 function demoBook(p) {
   return new Promise((r) => setTimeout(() => r({ ok: true, booking: {
@@ -534,7 +549,7 @@ $('#cc').addEventListener('change', () => {
   $('#phone').placeholder = $('#cc').value === '+91' ? '10-digit mobile number' : 'Mobile number';
 });
 if (DEMO) $('#demoBanner').hidden = false;
-makeFormatters();
+applyConfig(SITE);
 loadSlots();
 </script>
 </body>
