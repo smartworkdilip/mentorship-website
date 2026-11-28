@@ -139,7 +139,6 @@
           <div class="label">UPI ID</div>
           <div class="upi-id"><code id="upiId">smartworkdilip@oksbi</code><button type="button" class="btn secondary small" id="copyBtn">Copy</button></div>
           <div class="amount">Amount <strong>₹<span class="price">500</span></strong></div>
-          <a id="upiLink" class="btn secondary" href="upi://pay?pa=smartworkdilip@oksbi&amp;pn=Dilip%20Kumar&amp;am=500.00&amp;cu=INR&amp;tn=1%3A1%20Session">Open UPI app</a>
         </div>
       </div>
 
@@ -291,8 +290,6 @@ function applyConfig(c) {
   $('#priceChip').textContent = c.price;
   document.querySelectorAll('.price').forEach((el) => (el.textContent = c.price));
   $('#upiId').textContent = c.upiId;
-  const q = new URLSearchParams({ pa: c.upiId, pn: c.upiPayeeName, am: Number(c.price).toFixed(2), cu: 'INR', tn: c.sessionTitle });
-  $('#upiLink').href = 'upi://pay?' + q.toString().replace(/\+/g, '%20').replace(/%40/g, '@');
   document.title = 'Book a session with ' + c.ownerName;
 }
 
