@@ -2,224 +2,370 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Book a session with Dilip Kumar</title>
-<meta name="description" content="Book a 45-minute 1:1 session over Google Meet.">
+<meta name="description" content="Book a 45-minute 1:1 mentorship session with Dilip Kumar over Google Meet.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f4ef; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e1d9;
-    --accent: #1f6f5c; --accent-ink: #ffffff; --accent-soft: #e6f1ed; --error: #b3261e;
-    --radius: 14px;
+    --bg: #f5f6fb; --card: #ffffff; --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #e6e8f0;
+    --accent: #4f46e5; --accent-2: #8b5cf6; --accent-soft: #eef0ff; --accent-ink: #ffffff;
+    --grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
+    --ok: #059669; --error: #dc2626;
+    --radius: 20px; --shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px -12px rgba(49,46,129,.18);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
-  .hero { margin-bottom: 24px; }
-  .eyebrow { margin: 0 0 4px; color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
-  h1 { margin: 0 0 12px; font-size: clamp(26px, 5vw, 34px); line-height: 1.2; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .meta li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
-  .banner { background: #fff6dd; border: 1px solid #f0dca0; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--ink); background: var(--bg);
+    font: 16px/1.55 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(600px 300px at 10% -10%, rgba(124,58,237,.22), transparent 70%),
+      radial-gradient(700px 320px at 90% -20%, rgba(79,70,229,.20), transparent 70%); }
+  button, input, select { font: inherit; color: inherit; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
-  h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 19px; }
-  .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-    background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; flex: none; }
-  .card.complete .num { background: var(--accent); color: var(--accent-ink); }
-  .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 28px 16px 40px; display: grid; gap: 20px; }
+  @media (min-width: 980px) {
+    .page { grid-template-columns: 370px minmax(0, 1fr); gap: 28px; padding-top: 48px; }
+    .profile { position: sticky; top: 24px; align-self: start; }
+  }
 
-  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
-  .day { flex: none; scroll-snap-align: start; width: 68px; padding: 8px 0; border: 1px solid var(--line); border-radius: 12px;
-    background: var(--card); text-align: center; cursor: pointer; font: inherit; color: inherit; }
-  .day span { display: block; font-size: 12px; color: var(--muted); }
-  .day b { display: block; font-size: 20px; line-height: 1.2; }
-  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .day[aria-pressed="true"] span { color: inherit; opacity: .85; }
-  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
-  .slot { padding: 10px 8px; border: 1px solid var(--accent); border-radius: 10px; background: var(--card); color: var(--accent);
-    font: inherit; font-weight: 600; cursor: pointer; }
-  .slot:hover { background: var(--accent-soft); }
-  .slot[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* ---------- Profile ---------- */
+  .profile { padding: 0; overflow: hidden; }
+  .cover { height: 92px; background: var(--grad); position: relative; }
+  .cover::after { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.35), transparent 40%),
+                radial-gradient(circle at 15% 120%, rgba(255,255,255,.25), transparent 45%); }
+  .profile-body { padding: 0 24px 24px; }
+  .avatar { position: relative; width: 92px; height: 92px; margin-top: -46px; border-radius: 50%; border: 4px solid #fff;
+    background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 30px; letter-spacing: .02em;
+    box-shadow: 0 8px 24px -8px rgba(79,70,229,.6); overflow: hidden; }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .verified { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+  .verified::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+  h1 { margin: 10px 0 4px; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
+  .tagline { margin: 0 0 18px; color: var(--muted); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .facts li { border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; background: #fafbff; }
+  .facts b { display: block; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
+  .facts li > span { display: block; font-size: 12px; color: var(--muted); }
+  .facts .fact-price b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .side-h { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .perks { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+  .perks li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); font-size: 15px; }
+  .perks li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    background: #dcfce7; color: var(--ok); font-size: 12px; font-weight: 800; margin-top: 1px; }
+  .how { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: how; }
+  .how li { position: relative; padding: 0 0 14px 38px; font-size: 14px; color: var(--ink-2); counter-increment: how; }
+  .how li:last-child { padding-bottom: 0; }
+  .how li::before { content: counter(how); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .how li:not(:last-child)::after { content: ""; position: absolute; left: 12.5px; top: 28px; bottom: 2px; width: 1px; background: var(--line); }
+  .how b { color: var(--ink); }
+  @media (max-width: 979px) {
+    .profile-body { padding: 0 20px 20px; }
+    .profile .side-block { display: none; }
+    .profile.open .side-block { display: block; }
+    .more-btn { display: inline-flex !important; }
+  }
+  .more-btn { display: none; margin: 0; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 14px; cursor: pointer; }
+
+  .banner { background: #fff7e0; border: 1px solid #f5dfa0; border-radius: 14px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+
+  /* ---------- Steps ---------- */
+  .step { padding: 24px; margin-bottom: 18px; }
+  @media (max-width: 560px) { .step { padding: 20px 16px; } }
+  .step-h { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 20px; letter-spacing: -.01em; }
+  .num { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 800; transition: background .2s, color .2s; }
+  .step.complete .num { background: var(--grad); color: transparent; position: relative; }
+  .step.complete .num::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 16px; }
+  .hint { margin: 0 0 18px 44px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 560px) { .hint { margin-left: 0; } }
+
+  /* Calendar + slots */
+  .pick { display: grid; gap: 20px; }
+  @media (min-width: 720px) { .pick { grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; } }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-title { font-weight: 700; font-size: 16px; }
+  .cal-nav { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 20px; line-height: 1; }
+  .cal-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .cal-nav:disabled { opacity: .35; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 0; text-transform: uppercase; letter-spacing: .04em; }
+  .cal-day { aspect-ratio: 1; max-height: 52px; width: 100%; display: grid; place-items: center; border-radius: 12px; font-size: 15px;
+    color: #b6bccb; border: 0; background: none; position: relative; }
+  .cal-day.avail { color: var(--accent); background: var(--accent-soft); font-weight: 700; cursor: pointer; transition: transform .12s, background .15s; }
+  .cal-day.avail:hover { background: #e0e3ff; transform: translateY(-1px); }
+  .cal-day.avail::after { content: ""; position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .cal-day.today:not(.avail) { color: var(--ink); font-weight: 700; }
+  .cal-day[aria-pressed="true"] { background: var(--grad); color: #fff; box-shadow: 0 8px 18px -8px rgba(79,70,229,.8); }
+  .cal-day[aria-pressed="true"]::after { background: #fff; opacity: 1; }
+  .tz { margin: 12px 0 0; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+  .slots-head { font-weight: 700; margin: 4px 0 12px; min-height: 24px; }
+  .slots-head span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  @media (min-width: 720px) { .slots { grid-template-columns: 1fr; max-height: 340px; overflow-y: auto; padding-right: 4px; } }
+  .slot { padding: 12px 8px; border: 1.5px solid #d9dcf5; border-radius: 12px; background: #fff; color: var(--accent);
+    font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s, transform .12s; }
+  .slot:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .slot[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 8px 18px -8px rgba(79,70,229,.8); }
   .muted { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+
   .skel { pointer-events: none; border-color: transparent !important; color: transparent !important;
-    background: linear-gradient(90deg, #eeebe4 25%, #f7f5f0 50%, #eeebe4 75%) 0 0 / 200% 100% !important;
-    animation: shimmer 1.2s linear infinite; }
-  .day.skel { height: 74px; }
+    background: linear-gradient(90deg, #eceef6 25%, #f6f7fc 50%, #eceef6 75%) 0 0 / 200% 100% !important;
+    animation: shimmer 1.2s linear infinite; border-radius: 12px; }
+  .skel-cal { height: 300px; }
+  .slot.skel { height: 46px; }
   @keyframes shimmer { to { background-position: -200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } * { transition: none !important; } }
 
-  .upi { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
-  .upi img { width: 150px; height: 150px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-  .upi-details { flex: 1; min-width: 220px; }
-  .label { font-size: 13px; color: var(--muted); }
-  .upi-id { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
-  .upi-id code { font: 600 17px/1.3 ui-monospace, Menlo, monospace; word-break: break-all; }
-  .amount { font-size: 15px; margin-bottom: 12px; }
-  .amount strong { font-size: 22px; }
+  /* Payment */
+  .pay { display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap; margin-bottom: 18px; }
+  .upi-card { flex: 1; min-width: 240px; border-radius: 18px; padding: 18px 20px; color: #fff; background: var(--grad); position: relative; overflow: hidden; }
+  .upi-card::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,255,255,.12); }
+  .upi-card .label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; font-weight: 700; }
+  .upi-id { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; position: relative; z-index: 1; }
+  .upi-id code { font: 700 19px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+  .copy { border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.16); color: #fff; border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); }
+  .copy:hover { background: rgba(255,255,255,.28); }
+  .amount { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 8px; }
+  .amount strong { font-size: 30px; letter-spacing: -.02em; }
+  .amount > span { opacity: .85; font-size: 14px; }
+  .qr { width: 148px; height: 148px; object-fit: contain; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 6px; }
+  .apps { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font: inherit; font-weight: 600;
-    cursor: pointer; text-decoration: none; border: 1px solid var(--accent); padding: 9px 14px; }
-  .btn.secondary { background: var(--card); color: var(--accent); }
-  .btn.small { padding: 4px 10px; font-size: 13px; }
-  .btn.primary { width: 100%; padding: 15px; font-size: 17px; background: var(--accent); color: var(--accent-ink); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .submit-hint { text-align: center; color: var(--muted); font-size: 14px; margin: 8px 0 0; }
-  .submit-hint:empty { display: none; }
-
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-  .field .opt { font-weight: 400; color: var(--muted); }
-  .phone-row { display: flex; gap: 8px; }
-  .phone-row select { flex: none; width: 130px; padding: 11px 8px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: inherit; }
-  .field.invalid .phone-row select { border-color: var(--error); }
-  input[type=text], input[type=email], input[type=tel] { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
-    font: inherit; background: #fff; color: inherit; }
-  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 1px; }
-  .field.invalid input, .field.invalid .drop { border-color: var(--error); }
-  .err { color: var(--error); font-size: 13px; margin-top: 4px; min-height: 0; }
-  .err:empty { display: none; }
-
-  .drop { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px dashed var(--line); border-radius: 12px; cursor: pointer; }
-  .drop:hover { border-color: var(--accent); }
+  .field { margin-bottom: 16px; }
+  .field > label:not(.drop) { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .drop { display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px dashed #d5d9ea; border-radius: 16px; cursor: pointer;
+    background: #fafbff; transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.drag { border-color: var(--accent); background: var(--accent-soft); }
   .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .drop img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
-  .drop .t { font-weight: 600; }
+  .drop-ic { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .drop img { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .drop .t { font-weight: 700; }
   .drop .s { font-size: 13px; color: var(--muted); }
+  .step.complete .drop { border-style: solid; border-color: #a7f3d0; background: #f0fdf4; }
 
-  .summary { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; }
-  .summary:empty { display: none; }
-  .form-error { color: var(--error); text-align: center; margin: 12px 0 0; }
-  .form-error:empty { display: none; }
+  .phone-row { display: flex; gap: 8px; }
+  .phone-row select { flex: none; width: 140px; padding: 12px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  input[type=text], input[type=email], input[type=tel] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; transition: border-color .15s, box-shadow .15s; }
+  input:hover, select:hover { border-color: #cfd3e3; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,70,229,.14); }
+  button:focus-visible, .drop:focus-within { outline: 3px solid rgba(79,70,229,.35); outline-offset: 2px; }
+  .field.invalid input, .field.invalid select, .field.invalid .drop { border-color: var(--error); }
+  .err { color: var(--error); font-size: 13px; margin-top: 6px; font-weight: 500; }
+  .err:empty { display: none; }
+  .row2 { display: grid; gap: 0 14px; }
+  @media (min-width: 720px) { .row2 { grid-template-columns: 1fr 1fr; } }
   .hp { position: absolute; left: -9999px; }
 
-  .done { text-align: center; padding: 32px 20px; }
-  .done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center;
-    margin: 0 auto 12px; font-size: 30px; }
-  .done h2 { justify-content: center; font-size: 24px; margin-bottom: 8px; }
-  .done p { margin: 6px 0; }
-  .done .btn { margin-top: 16px; }
-  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
+  /* Sticky confirm bar */
+  .confirm-bar { position: sticky; bottom: 0; z-index: 5; margin: 0 -2px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.88); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px -18px rgba(15,23,42,.35);
+    display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  @media (min-width: 980px) { .confirm-bar { border-radius: 20px; bottom: 16px; } }
+  .summary { flex: 1; min-width: 180px; font-size: 14px; color: var(--muted); line-height: 1.35; }
+  .summary b { display: block; color: var(--ink); font-size: 15px; }
+  .btn-primary { flex: none; border: 0; border-radius: 14px; padding: 14px 26px; font-size: 16px; font-weight: 800; color: #fff; cursor: pointer;
+    background: var(--grad); box-shadow: 0 10px 24px -10px rgba(79,70,229,.9); transition: transform .12s, box-shadow .15s, opacity .15s; }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(79,70,229,.95); }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  @media (max-width: 560px) { .btn-primary { width: 100%; } }
+  .submit-hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .submit-hint:empty, .form-error:empty { display: none; }
+  .form-error { flex-basis: 100%; margin: 0; color: var(--error); font-weight: 600; font-size: 14px; }
+  .spinner { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Done */
+  .done { text-align: center; padding: 44px 24px; }
+  .done .tick { width: 76px; height: 76px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center;
+    margin: 0 auto 18px; font-size: 38px; box-shadow: 0 0 0 10px var(--accent-soft), 0 16px 30px -10px rgba(79,70,229,.8); animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  .done h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.02em; }
+  .done .when { display: inline-block; margin: 10px 0 14px; padding: 12px 18px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); }
+  .done p { margin: 6px 0; color: var(--ink-2); }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 20px; border-radius: 14px; font-weight: 700;
+    border: 1.5px solid var(--accent); color: var(--accent); text-decoration: none; }
+  .btn-ghost:hover { background: var(--accent-soft); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 16px 32px; }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <header class="hero">
-    <p class="eyebrow" id="sessionTitle">1:1 Session</p>
-    <h1>Book a session with <span id="ownerName">Dilip Kumar</span></h1>
-    <ul class="meta">
-      <li><span id="minutesChip">45</span> minutes</li>
-      <li>₹<span id="priceChip">500</span></li>
-      <li>Google Meet</li>
-    </ul>
-  </header>
+<div class="page">
 
-  <div id="demoBanner" class="banner" hidden>
-    <b>Demo mode:</b> slots are sample data and nothing is saved. Paste your Apps Script URL into <code>API_URL</code> to go live.
-  </div>
-
-  <form id="bookingForm" novalidate>
-    <!-- Step 1: time -->
-    <section class="card" id="step1">
-      <h2><span class="num">1</span> Pick a time</h2>
-      <p class="hint">All times are in India Standard Time (IST).</p>
-      <div id="days" class="days" aria-label="Available days"></div>
-      <div id="slots" class="slots" aria-label="Available times"></div>
-      <p id="slotsMsg" class="muted">Loading available times…</p>
-      <div class="err" id="err-slot"></div>
-    </section>
-
-    <!-- Step 2: payment -->
-    <section class="card" id="step2">
-      <h2><span class="num">2</span> <span>Pay ₹<span class="price">500</span> via UPI</span></h2>
-      <p class="hint">Pay using any UPI app (GPay, PhonePe, Paytm…), then upload the payment screenshot.</p>
-      <div class="upi">
-        <img id="qr" src="upi-qr.png" alt="UPI QR code for payment" hidden onload="this.hidden=false" onerror="this.remove()">
-        <div class="upi-details">
-          <div class="label">UPI ID</div>
-          <div class="upi-id"><code id="upiId">smartworkdilip@oksbi</code><button type="button" class="btn secondary small" id="copyBtn">Copy</button></div>
-          <div class="amount">Amount <strong>₹<span class="price">500</span></strong></div>
-        </div>
+  <!-- ===== Profile / session info ===== -->
+  <aside class="card profile" id="profile">
+    <div class="cover" aria-hidden="true"></div>
+    <div class="profile-body">
+      <div class="avatar" aria-hidden="true">
+        <span id="initials">DK</span>
+        <!-- Optional: add website/photo.jpg and it appears here automatically -->
+        <img src="photo.jpg" alt="" onerror="this.remove()">
       </div>
+      <div class="verified"><span id="sessionTitle">1:1 Session</span></div>
+      <h1 id="ownerName">Dilip Kumar</h1>
+      <p class="tagline" id="tagline">Personal 1:1 mentorship over Google Meet</p>
 
-      <div class="field" id="f-shot">
-        <label for="shot">Payment screenshot</label>
-        <label class="drop" for="shot">
-          <input type="file" id="shot" accept="image/*">
-          <img id="shotPreview" alt="" hidden>
+      <ul class="facts">
+        <li><b><span id="minutesChip">45</span> min</b><span>Duration</span></li>
+        <li><b>Meet</b><span>Video call</span></li>
+        <li class="fact-price"><b>₹<span id="priceChip">500</span></b><span>Per session</span></li>
+      </ul>
+
+      <button type="button" class="more-btn" id="moreBtn" aria-expanded="false" aria-controls="sideMore">What you get &amp; how it works ↓</button>
+
+      <div class="side-block" id="sideMore">
+        <p class="side-h">What you get</p>
+        <ul class="perks" id="perks"></ul>
+        <p class="side-h">How it works</p>
+        <ol class="how">
+          <li><b>Pick a slot</b> that suits you</li>
+          <li><b>Pay ₹<span class="price">500</span> via UPI</b> and upload the screenshot</li>
+          <li><b>Get your Google Meet link</b> instantly by email</li>
+        </ol>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Booking flow ===== -->
+  <main>
+    <div id="demoBanner" class="banner" hidden>
+      <b>Demo mode:</b> slots are sample data and nothing is saved. Paste your Apps Script URL into <code>API_URL</code> to go live.
+    </div>
+
+    <form id="bookingForm" novalidate>
+      <!-- Step 1 -->
+      <section class="card step" id="step1">
+        <h2 class="step-h"><span class="num">1</span> Pick a date &amp; time</h2>
+        <p class="hint">Choose any highlighted day, then a start time.</p>
+        <div class="pick">
           <div>
-            <div class="t" id="shotTitle">Attach screenshot</div>
-            <div class="s" id="shotSub">PNG or JPG from your UPI app</div>
+            <div id="cal"></div>
+            <p class="tz">🌏 All times in India Standard Time (IST)</p>
           </div>
-        </label>
-        <div class="err" id="err-shot"></div>
-      </div>
-
-    </section>
-
-    <!-- Step 3: details -->
-    <section class="card" id="step3">
-      <h2><span class="num">3</span> Your details</h2>
-      <p class="hint">The Google Meet link will be sent to this email.</p>
-      <div class="field" id="f-name">
-        <label for="name">Full name</label>
-        <input type="text" id="name" autocomplete="name" maxlength="80">
-        <div class="err" id="err-name"></div>
-      </div>
-      <div class="field" id="f-phone">
-        <label for="phone">Mobile number</label>
-        <div class="phone-row">
-          <select id="cc" aria-label="Country code" autocomplete="tel-country-code">
-            <option value="+91" selected>🇮🇳 India (+91)</option>
-            <option value="+1">🇺🇸 USA / Canada (+1)</option>
-            <option value="+44">🇬🇧 UK (+44)</option>
-            <option value="+971">🇦🇪 UAE (+971)</option>
-            <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
-            <option value="+974">🇶🇦 Qatar (+974)</option>
-            <option value="+965">🇰🇼 Kuwait (+965)</option>
-            <option value="+968">🇴🇲 Oman (+968)</option>
-            <option value="+973">🇧🇭 Bahrain (+973)</option>
-            <option value="+65">🇸🇬 Singapore (+65)</option>
-            <option value="+60">🇲🇾 Malaysia (+60)</option>
-            <option value="+61">🇦🇺 Australia (+61)</option>
-            <option value="+64">🇳🇿 New Zealand (+64)</option>
-            <option value="+49">🇩🇪 Germany (+49)</option>
-            <option value="+33">🇫🇷 France (+33)</option>
-            <option value="+31">🇳🇱 Netherlands (+31)</option>
-            <option value="+353">🇮🇪 Ireland (+353)</option>
-            <option value="+977">🇳🇵 Nepal (+977)</option>
-            <option value="+880">🇧🇩 Bangladesh (+880)</option>
-            <option value="+94">🇱🇰 Sri Lanka (+94)</option>
-          </select>
-          <input type="tel" id="phone" autocomplete="tel-national" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number">
+          <div>
+            <div class="slots-head" id="slotsHead"></div>
+            <div id="slots" class="slots" aria-label="Available times"></div>
+            <p id="slotsMsg" class="muted">Loading available times…</p>
+          </div>
         </div>
-        <div class="err" id="err-phone"></div>
+        <div class="err" id="err-slot"></div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card step" id="step2">
+        <h2 class="step-h"><span class="num">2</span> <span>Pay ₹<span class="price">500</span> via UPI</span></h2>
+        <p class="hint">Pay with any UPI app, then upload the payment screenshot.</p>
+        <div class="pay">
+          <div class="upi-card">
+            <div class="label">UPI ID</div>
+            <div class="upi-id"><code id="upiId">smartworkdilip@oksbi</code><button type="button" class="copy" id="copyBtn">Copy</button></div>
+            <div class="amount"><strong>₹<span class="price">500</span></strong><span>for <span class="mins">45</span>-min session</span></div>
+          </div>
+          <img class="qr" id="qr" src="upi-qr.png" alt="UPI QR code for payment" hidden onload="this.hidden=false" onerror="this.remove()">
+        </div>
+        <p class="apps">Works with GPay, PhonePe, Paytm, BHIM and any UPI app.</p>
+
+        <div class="field" id="f-shot">
+          <label for="shot">Payment screenshot</label>
+          <label class="drop" for="shot" id="drop">
+            <input type="file" id="shot" accept="image/*">
+            <span class="drop-ic" id="dropIc" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            </span>
+            <img id="shotPreview" alt="" hidden>
+            <span>
+              <span class="t" id="shotTitle">Upload screenshot</span><br>
+              <span class="s" id="shotSub">Tap to choose, or drag an image here</span>
+            </span>
+          </label>
+          <div class="err" id="err-shot"></div>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="card step" id="step3">
+        <h2 class="step-h"><span class="num">3</span> Your details</h2>
+        <p class="hint">Your Google Meet link will be sent to this email.</p>
+        <div class="field" id="f-name">
+          <label for="name">Full name</label>
+          <input type="text" id="name" autocomplete="name" maxlength="80" placeholder="Your full name">
+          <div class="err" id="err-name"></div>
+        </div>
+        <div class="row2">
+          <div class="field" id="f-phone">
+            <label for="phone">Mobile number</label>
+            <div class="phone-row">
+              <select id="cc" aria-label="Country code" autocomplete="tel-country-code">
+                <option value="+91" selected>🇮🇳 India (+91)</option>
+                <option value="+1">🇺🇸 USA / Canada (+1)</option>
+                <option value="+44">🇬🇧 UK (+44)</option>
+                <option value="+971">🇦🇪 UAE (+971)</option>
+                <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
+                <option value="+974">🇶🇦 Qatar (+974)</option>
+                <option value="+965">🇰🇼 Kuwait (+965)</option>
+                <option value="+968">🇴🇲 Oman (+968)</option>
+                <option value="+973">🇧🇭 Bahrain (+973)</option>
+                <option value="+65">🇸🇬 Singapore (+65)</option>
+                <option value="+60">🇲🇾 Malaysia (+60)</option>
+                <option value="+61">🇦🇺 Australia (+61)</option>
+                <option value="+64">🇳🇿 New Zealand (+64)</option>
+                <option value="+49">🇩🇪 Germany (+49)</option>
+                <option value="+33">🇫🇷 France (+33)</option>
+                <option value="+31">🇳🇱 Netherlands (+31)</option>
+                <option value="+353">🇮🇪 Ireland (+353)</option>
+                <option value="+977">🇳🇵 Nepal (+977)</option>
+                <option value="+880">🇧🇩 Bangladesh (+880)</option>
+                <option value="+94">🇱🇰 Sri Lanka (+94)</option>
+              </select>
+              <input type="tel" id="phone" autocomplete="tel-national" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number">
+            </div>
+            <div class="err" id="err-phone"></div>
+          </div>
+          <div class="field" id="f-email">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="email" maxlength="254" placeholder="yourname@gmail.com">
+            <div class="err" id="err-email"></div>
+          </div>
+        </div>
+        <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </section>
+
+      <!-- Sticky confirm bar -->
+      <div class="confirm-bar">
+        <div class="summary" id="summary" aria-live="polite"><b>No time selected</b>₹500 · 45 min · Google Meet</div>
+        <button type="submit" id="submitBtn" class="btn-primary" disabled aria-describedby="submitHint">Confirm booking</button>
+        <p id="submitHint" class="submit-hint" aria-live="polite"></p>
+        <p id="formError" class="form-error" role="alert"></p>
       </div>
-      <div class="field" id="f-email">
-        <label for="email">Email</label>
-        <input type="email" id="email" autocomplete="email" maxlength="254" placeholder="yourname@gmail.com">
-        <div class="err" id="err-email"></div>
-      </div>
-      <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </form>
+
+    <section id="done" class="card done" hidden>
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2>You're booked! 🎉</h2>
+      <div class="when" id="doneWhen"></div>
+      <p>Your Google Meet link has been sent to <b id="doneEmail"></b>.</p>
+      <p class="muted">Can't find it? Check your spam or promotions folder.</p>
+      <a id="doneMeet" class="btn-ghost" target="_blank" rel="noopener" hidden>Open Google Meet link →</a>
     </section>
-
-    <div id="summary" class="summary" aria-live="polite"></div>
-    <button type="submit" id="submitBtn" class="btn primary" disabled aria-describedby="submitHint">Confirm booking</button>
-    <p id="submitHint" class="submit-hint" aria-live="polite"></p>
-    <p id="formError" class="form-error" role="alert"></p>
-  </form>
-
-  <section id="done" class="card done" hidden>
-    <div class="tick" aria-hidden="true">✓</div>
-    <h2>You're booked!</h2>
-    <p id="doneWhen"></p>
-    <p>The Google Meet link has been sent to <b id="doneEmail"></b>.</p>
-    <p class="muted">Can't find it? Check your spam or promotions folder.</p>
-    <a id="doneMeet" class="btn secondary" target="_blank" rel="noopener" hidden>Open Google Meet link</a>
-  </section>
-
-  <footer>Questions? Reply to your confirmation email.</footer>
-</main>
+  </main>
+</div>
+<footer>Questions? Just reply to your confirmation email.</footer>
 
 <script>
 /* ============================================================
@@ -228,15 +374,22 @@
    ============================================================ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxn6Wc3VJ3kk2IBg09ZRaBmPvYdVWAkiKx_zv2HWzYg4KrWbrgt4nJsf8MebnjdvPyB-A/exec';
 
-// Shown instantly when the page opens. Keep in sync with CONFIG in backend/Code.gs.
+// Shown instantly when the page opens. Keep name/UPI/price in sync with CONFIG in backend/Code.gs.
 const SITE = {
   ownerName: 'Dilip Kumar', sessionTitle: '1:1 Session', upiId: 'smartworkdilip@oksbi',
   upiPayeeName: 'Dilip Kumar', price: 500, minutes: 45, timezone: 'Asia/Kolkata',
+  // Edit these freely — they only change the text on the page.
+  tagline: 'Personal 1:1 mentorship over Google Meet',
+  perks: [
+    '45 minutes of focused, one-on-one time',
+    'Bring your questions — get honest, practical advice',
+    'Google Meet link and calendar invite sent instantly',
+  ],
 };
 
 const DEMO = !API_URL;
 const $ = (s) => document.querySelector(s);
-const state = { config: null, byDay: new Map(), day: null, slot: null, shot: null };
+const state = { config: null, byDay: new Map(), day: null, month: null, slot: null, shot: null };
 let TZ = 'Asia/Kolkata';
 let fmt;
 
@@ -244,18 +397,31 @@ function makeFormatters() {
   const f = (o) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, ...o });
   fmt = {
     key: new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }),
-    wd: f({ weekday: 'short' }), dn: f({ day: 'numeric' }), mon: f({ month: 'short' }),
     time: f({ hour: 'numeric', minute: '2-digit', hour12: true }),
     long: f({ weekday: 'long', day: 'numeric', month: 'long' }),
+    short: f({ weekday: 'short', day: 'numeric', month: 'short' }),
+    monthTitle: new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', month: 'long', year: 'numeric' }),
   };
 }
+
+// ---------- Profile ----------
+function renderProfile() {
+  $('#tagline').textContent = SITE.tagline;
+  $('#perks').innerHTML = '';
+  for (const p of SITE.perks) { const li = document.createElement('li'); li.textContent = p; $('#perks').appendChild(li); }
+  $('#initials').textContent = SITE.ownerName.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+}
+$('#moreBtn').onclick = () => {
+  const open = $('#profile').classList.toggle('open');
+  $('#moreBtn').setAttribute('aria-expanded', String(open));
+  $('#moreBtn').textContent = open ? 'Hide details ↑' : 'What you get & how it works ↓';
+};
 
 // ---------- Load config + slots ----------
 async function loadSlots(keepSelection) {
   $('#slotsMsg').textContent = 'Loading available times…';
-  $('#slotsMsg').hidden = false;
   if (!state.byDay.size) {
-    $('#days').innerHTML = '<div class="day skel"></div>'.repeat(5);
+    $('#cal').innerHTML = '<div class="skel skel-cal"></div>';
     $('#slots').innerHTML = '<div class="slot skel">&nbsp;</div>'.repeat(4);
   }
   try {
@@ -271,11 +437,12 @@ async function loadSlots(keepSelection) {
       state.byDay.get(k).push(slot);
     }
     if (!keepSelection || !state.byDay.has(state.day)) state.day = state.byDay.keys().next().value || null;
+    if (state.day) state.month = state.day.slice(0, 7);
     if (state.slot && !(state.byDay.get(fmt.key.format(state.slot.start)) || []).some((s) => s.iso === state.slot.iso)) state.slot = null;
-    renderDays();
+    renderCalendar();
   } catch (e) {
-    $('#days').innerHTML = ''; $('#slots').innerHTML = '';
-    $('#slotsMsg').innerHTML = 'Couldn’t load available times. <button type="button" class="btn secondary small" id="retry">Try again</button>';
+    $('#cal').innerHTML = ''; $('#slots').innerHTML = ''; $('#slotsHead').textContent = '';
+    $('#slotsMsg').innerHTML = 'Couldn’t load available times. <button type="button" class="cal-nav" style="width:auto;padding:0 12px;font-size:14px" id="retry">Try again</button>';
     $('#retry').onclick = () => loadSlots(true);
   }
 }
@@ -289,45 +456,72 @@ function applyConfig(c) {
   $('#minutesChip').textContent = c.minutes;
   $('#priceChip').textContent = c.price;
   document.querySelectorAll('.price').forEach((el) => (el.textContent = c.price));
+  document.querySelectorAll('.mins').forEach((el) => (el.textContent = c.minutes));
   $('#upiId').textContent = c.upiId;
   document.title = 'Book a session with ' + c.ownerName;
+  updateSummary();
 }
 
-function renderDays() {
-  const days = $('#days');
-  days.innerHTML = '';
+// ---------- Calendar ----------
+function renderCalendar() {
+  const cal = $('#cal');
   if (!state.byDay.size) {
-    $('#slots').innerHTML = '';
+    cal.innerHTML = ''; $('#slots').innerHTML = ''; $('#slotsHead').textContent = '';
     $('#slotsMsg').textContent = 'No open slots right now. Please check back soon.';
     return;
   }
-  for (const [k, slots] of state.byDay) {
-    const d = slots[0].start;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'day';
-    b.setAttribute('aria-pressed', String(k === state.day));
-    b.setAttribute('aria-label', fmt.long.format(d));
-    b.innerHTML = `<span>${fmt.wd.format(d)}</span><b>${fmt.dn.format(d)}</b><span>${fmt.mon.format(d)}</span>`;
-    b.onclick = () => { state.day = k; renderDays(); };
-    days.appendChild(b);
+  const keys = [...state.byDay.keys()];
+  const minM = keys[0].slice(0, 7), maxM = keys[keys.length - 1].slice(0, 7);
+  const [y, m] = state.month.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const todayKey = fmt.key.format(new Date());
+
+  let html = `<div class="cal-head">
+      <button type="button" class="cal-nav" data-nav="-1" aria-label="Previous month" ${state.month <= minM ? 'disabled' : ''}>‹</button>
+      <div class="cal-title">${fmt.monthTitle.format(first)}</div>
+      <button type="button" class="cal-nav" data-nav="1" aria-label="Next month" ${state.month >= maxM ? 'disabled' : ''}>›</button>
+    </div><div class="cal-grid">`;
+  for (const w of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']) html += `<div class="cal-dow">${w}</div>`;
+  for (let i = 0; i < first.getUTCDay(); i++) html += '<div></div>';
+  for (let d = 1; d <= daysIn; d++) {
+    const key = `${state.month}-${String(d).padStart(2, '0')}`;
+    const today = key === todayKey ? ' today' : '';
+    const slots = state.byDay.get(key);
+    html += slots
+      ? `<button type="button" class="cal-day avail${today}" data-key="${key}" aria-pressed="${key === state.day}"
+           aria-label="${fmt.long.format(slots[0].start)}, ${slots.length} time${slots.length > 1 ? 's' : ''} available">${d}</button>`
+      : `<div class="cal-day${today}" aria-hidden="true">${d}</div>`;
   }
+  cal.innerHTML = html + '</div>';
+
+  cal.querySelectorAll('[data-key]').forEach((b) => (b.onclick = () => { state.day = b.dataset.key; renderCalendar(); }));
+  cal.querySelectorAll('[data-nav]').forEach((b) => (b.onclick = () => {
+    const d = new Date(Date.UTC(y, m - 1 + Number(b.dataset.nav), 1));
+    state.month = d.toISOString().slice(0, 7);
+    const firstInMonth = keys.find((k) => k.startsWith(state.month));
+    if (firstInMonth && !(state.day || '').startsWith(state.month)) state.day = firstInMonth;
+    renderCalendar();
+  }));
   renderSlots();
 }
 
 function renderSlots() {
   const wrap = $('#slots');
   wrap.innerHTML = '';
-  for (const s of state.byDay.get(state.day) || []) {
+  const list = state.byDay.get(state.day) || [];
+  $('#slotsHead').innerHTML = list.length
+    ? `${fmt.long.format(list[0].start)}<span>${list.length} slot${list.length > 1 ? 's' : ''} available</span>`
+    : '';
+  for (const s of list) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'slot';
     b.textContent = fmt.time.format(s.start);
-    b.setAttribute('aria-pressed', String(state.slot && state.slot.iso === s.iso));
+    b.setAttribute('aria-pressed', String(!!state.slot && state.slot.iso === s.iso));
     b.onclick = () => { state.slot = s; setErr('slot', ''); renderSlots(); };
     wrap.appendChild(b);
   }
-  $('#slotsMsg').textContent = state.slot
-    ? `Selected: ${fmt.long.format(state.slot.start)}, ${fmt.time.format(state.slot.start)} – ${fmt.time.format(state.slot.end)} IST`
-    : 'Choose a start time.';
+  $('#slotsMsg').textContent = list.length ? '' : 'Pick a highlighted day to see times.';
   $('#step1').classList.toggle('complete', !!state.slot);
   updateSummary();
   updateSubmit();
@@ -338,18 +532,17 @@ $('#copyBtn').onclick = async () => {
   const id = $('#upiId').textContent;
   try { await navigator.clipboard.writeText(id); }
   catch { const r = document.createRange(); r.selectNodeContents($('#upiId')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
-  $('#copyBtn').textContent = 'Copied';
+  $('#copyBtn').textContent = 'Copied ✓';
   setTimeout(() => ($('#copyBtn').textContent = 'Copy'), 1500);
 };
 
-$('#shot').onchange = async (e) => {
-  const file = e.target.files[0];
+async function handleShot(file) {
   if (!file) return;
   if (!file.type.startsWith('image/')) { setErr('shot', 'Please choose an image file.'); return; }
   try {
     state.shot = await compressImage(file);
-    $('#shotPreview').src = state.shot.dataUrl; $('#shotPreview').hidden = false;
-    $('#shotTitle').textContent = 'Screenshot attached';
+    $('#shotPreview').src = state.shot.dataUrl; $('#shotPreview').hidden = false; $('#dropIc').hidden = true;
+    $('#shotTitle').textContent = 'Screenshot attached ✓';
     $('#shotSub').textContent = file.name + ' · tap to change';
     setErr('shot', '');
     $('#step2').classList.add('complete');
@@ -360,7 +553,12 @@ $('#shot').onchange = async (e) => {
   }
   updateSummary();
   updateSubmit();
-};
+}
+$('#shot').onchange = (e) => handleShot(e.target.files[0]);
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
+drop.addEventListener('drop', (e) => handleShot(e.dataTransfer.files[0]));
 
 async function compressImage(file) {
   const url = URL.createObjectURL(file);
@@ -430,16 +628,16 @@ let submitting = false;
 function updateSubmit() {
   const missing = [];
   if (!state.slot) missing.push('pick a time slot');
-  if (!state.shot) missing.push('attach your payment screenshot');
+  if (!state.shot) missing.push('upload your payment screenshot');
   $('#submitBtn').disabled = submitting || missing.length > 0;
   $('#submitHint').textContent = missing.length ? 'To confirm, please ' + missing.join(' and ') + '.' : '';
 }
 
 function updateSummary() {
-  const c = state.config;
-  $('#summary').innerHTML = state.slot && c
-    ? `<b>${fmt.long.format(state.slot.start)}</b> · ${fmt.time.format(state.slot.start)} – ${fmt.time.format(state.slot.end)} IST · ₹${c.price}`
-    : '';
+  const c = state.config || SITE;
+  $('#summary').innerHTML = state.slot && fmt
+    ? `<b>${fmt.short.format(state.slot.start)} · ${fmt.time.format(state.slot.start)} – ${fmt.time.format(state.slot.end)}</b>₹${c.price} · ${c.minutes} min · Google Meet`
+    : `<b>No time selected</b>₹${c.price} · ${c.minutes} min · Google Meet`;
 }
 
 function validate() {
@@ -475,7 +673,7 @@ $('#bookingForm').onsubmit = async (e) => {
   if (!v) return;
 
   const btn = $('#submitBtn');
-  submitting = true; updateSubmit(); btn.textContent = 'Booking your session…';
+  submitting = true; updateSubmit(); btn.innerHTML = '<span class="spinner"></span>Booking…';
   const payload = {
     action: 'book', start: state.slot.iso, name: v.name, phone: v.cc + v.phone, email: v.email,
     website: $('#website').value,
@@ -506,7 +704,7 @@ function showDone(b) {
   if (b.meetLink) { $('#doneMeet').href = b.meetLink; $('#doneMeet').hidden = false; }
   $('#bookingForm').hidden = true;
   $('#done').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: $('#done').getBoundingClientRect().top + scrollY - 24, behavior: 'smooth' });
 }
 
 // ---------- Demo mode (no backend) ----------
@@ -542,7 +740,9 @@ $('#cc').addEventListener('change', () => {
   $('#phone').placeholder = $('#cc').value === '+91' ? '10-digit mobile number' : 'Mobile number';
 });
 if (DEMO) $('#demoBanner').hidden = false;
+renderProfile();
 applyConfig(SITE);
+updateSubmit();
 loadSlots();
 </script>
 </body>
