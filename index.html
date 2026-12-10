@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Book a session with Dilip Kumar</title>
-<meta name="description" content="Book a 45-minute 1:1 mentorship session with Dilip Kumar on DSA, LLD, HLD and AI Engineering over Google Meet.">
+<meta name="description" content="Book a 30-minute 1:1 mentorship session with Dilip Kumar on DSA, LLD, HLD and AI Engineering over Google Meet.">
 <meta name="theme-color" content="#4f46e5">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Book a 1:1 session with Dilip Kumar">
-<meta property="og:description" content="45-min mentorship on DSA, LLD, HLD &amp; AI Engineering over Google Meet · ₹500">
+<meta property="og:description" content="30-min mentorship on DSA, LLD, HLD &amp; AI Engineering over Google Meet · ₹500">
 <meta property="og:url" content="https://smartworkdilip.github.io/mentorship-website/">
 <meta property="og:image" content="https://smartworkdilip.github.io/mentorship-website/photo.jpg">
 <meta name="twitter:card" content="summary">
@@ -277,7 +277,7 @@
       </ul>
 
       <ul class="facts">
-        <li><b><span id="minutesChip">45</span> min</b><span>Duration</span></li>
+        <li><b><span id="minutesChip">30</span> min</b><span>Duration</span></li>
         <li><b>Meet</b><span>Video call</span></li>
         <li class="fact-price"><b>₹<span id="priceChip">500</span></b><span>Per session</span></li>
       </ul>
@@ -330,7 +330,7 @@
           <div class="upi-card">
             <div class="label">UPI ID</div>
             <div class="upi-id"><code id="upiId">smartworkdilip@oksbi</code><button type="button" class="copy" id="copyBtn">Copy</button></div>
-            <div class="amount"><strong>₹<span class="price">500</span></strong><span>for <span class="mins">45</span>-min session</span></div>
+            <div class="amount"><strong>₹<span class="price">500</span></strong><span>for <span class="mins">30</span>-min session</span></div>
           </div>
           <img class="qr" id="qr" src="upi-qr.png" alt="UPI QR code for payment" hidden onload="this.hidden=false" onerror="this.remove()">
         </div>
@@ -403,7 +403,7 @@
 
       <!-- Sticky confirm bar -->
       <div class="confirm-bar">
-        <div class="summary" id="summary" aria-live="polite"><b>No time selected</b>₹500 · 45 min · Google Meet</div>
+        <div class="summary" id="summary" aria-live="polite"><b>No time selected</b>₹500 · 30 min · Google Meet</div>
         <button type="submit" id="submitBtn" class="btn-primary" disabled aria-describedby="submitHint">Confirm booking</button>
         <p id="submitHint" class="submit-hint" aria-live="polite"></p>
         <p id="formError" class="form-error" role="alert"></p>
@@ -432,7 +432,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxn6Wc3VJ3kk2IBg09ZRaBm
 // Shown instantly when the page opens. Keep name/UPI/price in sync with CONFIG in backend/Code.gs.
 const SITE = {
   ownerName: 'Dilip Kumar', sessionTitle: '1:1 Session', upiId: 'smartworkdilip@oksbi',
-  upiPayeeName: 'Dilip Kumar', price: 500, minutes: 45, timezone: 'Asia/Kolkata',
+  upiPayeeName: 'Dilip Kumar', price: 500, minutes: 30, timezone: 'Asia/Kolkata',
   // Edit these freely — they only change the text on the page.
   tagline: 'Mentorship in DSA, System Design & AI Engineering',
   perks: [
@@ -440,7 +440,7 @@ const SITE = {
     'LLD — object-oriented design, patterns and clean code',
     'HLD — scalable system design, trade-offs and architecture',
     'AI Engineering — building real apps with LLMs, RAG and agents',
-    '45 minutes 1:1 on Google Meet, invite sent instantly',
+    '30 minutes 1:1 on Google Meet, invite sent instantly',
   ],
 };
 
@@ -774,18 +774,18 @@ function demoData() {
   for (let d = 1; d <= 14; d++) {
     const base = istMidnight + d * 86400e3;
     const dow = new Date(base + 5.5 * hourMs).getUTCDay();
-    const hours = dow === 0 || dow === 6 ? [9, 10, 11, 12, 13, 14, 15] : [8, 9, 17, 18];
+    const hours = dow === 0 || dow === 6 ? [9, 10, 11, 12, 13] : [8, 9];
     for (const h of hours) {
       if ((d * 7 + h) % 5 === 0) continue; // pretend some are already booked
       const s = base + h * hourMs;
-      slots.push({ start: new Date(s).toISOString(), end: new Date(s + 45 * 60e3).toISOString() });
+      slots.push({ start: new Date(s).toISOString(), end: new Date(s + 30 * 60e3).toISOString() });
     }
   }
   return { ok: true, slots, config: SITE };
 }
 function demoBook(p) {
   return new Promise((r) => setTimeout(() => r({ ok: true, booking: {
-    start: p.start, end: new Date(new Date(p.start).getTime() + 45 * 60e3).toISOString(),
+    start: p.start, end: new Date(new Date(p.start).getTime() + 30 * 60e3).toISOString(),
     email: p.email, meetLink: 'https://meet.google.com/' } }), 900));
 }
 
